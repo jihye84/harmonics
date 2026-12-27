@@ -170,7 +170,7 @@ function layout(){
     o.e.style.setProperty('--u',Math.min(u,16)+2+'px');o.e.style.setProperty('--d',Math.min(d,16)+2+'px')});
   let s='';
   // 반음 눈금(기타는 프렛): 너트에서 1-2^(-k/12)
-  if(ticks)for(let k=1;k<=31;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${k%12?.6:1}"/>`}
+  if(ticks)for(let k=1;k<=60;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${(k%12?.6:1)*(k>31?Math.max(.12,1-(k-31)/26):1)}"/>`}
   for(let k=0;k<2;k++){const a=k?col*C+mid:0;
     s+=`<rect x="${a+4}" y="${top0+L-3}" width="${col*C-8}" height="7" rx="3" fill="#d9a066"/>`;
     s+=`<rect x="${a+4}" y="${Y[0]-3}" width="${col*C-8}" height="6" rx="3" fill="#f4ead9"/>`;
