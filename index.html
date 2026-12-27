@@ -61,8 +61,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(19px,4vw,34px);line-height:1.15;f
 .n{position:absolute;transform:translate(-50%,-50%);width:var(--w);height:var(--h);padding:0;border:2px solid var(--c);border-radius:99px;background:var(--ebony);color:#fff;font-size:var(--fs);font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .n::before{content:"";position:absolute;inset:calc(-1*var(--u,3px)) -3px calc(-1*var(--d,3px))}
 .n.h{background:var(--c);color:#1b1718}
-.n.pop{box-shadow:0 0 0 2px var(--ebony),0 0 0 4.5px #fff}
-.tiny .n{border-width:1px}.tiny .n.pop{box-shadow:0 0 0 1.5px #fff}.tiny .n.same{outline-width:2px;outline-offset:1px}
+.tiny .n{border-width:1px}.tiny .n.same{outline-width:2px;outline-offset:1px}
 .n sup{font-size:.72em;letter-spacing:-.12em;line-height:1;margin:-.35em 0 0 .02em}
 .n i{font-style:normal;font-size:.86em;margin-left:.06em;font-variant-numeric:tabular-nums}
 #say small{font-size:.7em;font-weight:600;color:var(--soft);margin-left:4px}
@@ -76,9 +75,13 @@ footer{grid-area:foot;display:grid;gap:8px;padding:0 6px}
 .row{display:flex;gap:8px}
 .row button{flex:1;min-height:48px;border:0;border-radius:12px;background:#fff8ef;color:#4b1c0d;font-weight:800;white-space:nowrap}
 .row button+button{flex:0 0 auto;padding:0 13px;background:#5a2211;color:#fff8ef}
-dialog{border:0;border-radius:18px;background:#fff8ef;color:#2a1610;padding:22px;width:min(400px,92vw);max-height:94dvh}
+dialog{border:0;border-radius:18px;background:#fff8ef;color:#2a1610;padding:16px 18px;width:min(400px,92vw);max-height:94dvh}
 dialog::backdrop{background:#1b1718b3}
-dialog h2{margin:0 0 10px;font-size:21px}dialog p{margin:0 0 9px;font-size:15px}
+dialog h2{margin:0 0 10px;font-size:21px}dialog p{margin:0 0 7px;font-size:14.5px}
+dialog u{text-decoration:none;display:inline-block}
+dialog table{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:14.5px}
+dialog th,dialog td{padding:5px 4px;text-align:left;border-bottom:1px solid #e3d2c2;white-space:nowrap}
+dialog tbody th{color:var(--c);font-size:16px}
 dialog button{width:100%;min-height:48px;border:0;border-radius:12px;background:#74301a;color:#fff;font-weight:800}
 @media (min-aspect-ratio:13/10){
 body{grid-template:"head board" auto "foot board" minmax(0,1fr)/clamp(210px,22vw,360px) minmax(0,1fr);gap:16px;padding:14px}
@@ -89,7 +92,8 @@ footer{align-content:end}#say{height:auto;min-height:76px}
 .str,.edge{font-size:clamp(13px,1.1vw,18px)}
 }
 @media (min-aspect-ratio:13/10){.row #tune{flex-basis:100%}}
-@media (max-height:430px){dialog{width:min(640px,94vw);padding:14px 18px}dialog p{margin-bottom:5px;font-size:14px}}
+@media (max-width:559px) and (max-height:600px){dialog{padding:10px 16px}dialog h2{margin:0;font-size:18px}dialog p{margin-bottom:3px;font-size:13px;line-height:1.3}dialog th,dialog td{padding:2px 4px}}
+@media (max-height:620px) and (min-width:560px){dialog{width:min(760px,94vw);padding:14px 18px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}dialog h2{margin-bottom:6px}dialog p{margin-bottom:5px;font-size:13.5px}dialog table{font-size:13.5px}dialog button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -97,17 +101,26 @@ footer{align-content:end}#say{height:auto;min-height:76px}
 <main id="board"></main>
 <footer>
 <div id="say" aria-live="polite"><strong>계이름을 눌러 보세요</strong><span>길게 누르면 소리도 길게 나요</span></div>
-<div class="row"><button id="tune">포퍼 악보 듣기</button><button id="real" aria-pressed="true">반음 눈금</button><button id="how">읽는 법</button></div>
+<div class="row"><button id="tune">배음 차례로 듣기</button><button id="real" aria-pressed="true">반음 눈금</button><button id="how">읽는 법</button></div>
 </footer>
 <dialog id="help"><h2>읽는 법</h2>
-<p><b>왼쪽</b>은 꾹 누를 때, <b>오른쪽</b>은 살짝 댈 때 나는 음이에요.</p>
-<p><b>분수</b>는 너트에서 얼마나 떨어진 자리인지 나타내요.</p>
-<p><b>주황 눈금</b> 한 칸은 반음이에요. 브리지에 가까울수록 좁아져요.</p>
-<p><b>색</b>이 같으면 분모가 같아요.</p>
-<p><b>숫자</b>는 옥타브 번호예요. 피아노 가운데 도가 도4이고, 도를 지날 때마다 1씩 커져요. 기타는 실제로 나는 음 기준이에요.</p>
-<p>첼로의 <b>흰 테두리</b>는 포퍼 가보트 악보에 나온 자리예요.</p>
-<p><b>점선 테두리</b>는 방금 누른 하모닉스와 같은 음이 나는 자리예요.</p>
-<p>소리가 안 나면 휴대폰의 무음 모드를 꺼 보세요.</p>
+<div class="cols"><div>
+<table><thead><tr><th>자리</th><th>꾹 누르면</th><th>살짝 대면</th></tr></thead><tbody>
+<tr><th style="--c:#c8372d">1/2</th><td>한 옥타브 위</td><td>한 옥타브 위</td></tr>
+<tr><th style="--c:#1f6fb5">1/3</th><td>5도 위</td><td>한 옥타브 + 5도 위</td></tr>
+<tr><th style="--c:#2c7d46">1/4</th><td>4도 위</td><td>두 옥타브 위</td></tr>
+<tr><th style="--c:#8a45a8">1/5</th><td>장3도 위</td><td>두 옥타브 + 장3도 위</td></tr>
+<tr><th style="--c:#a8590a">1/6</th><td>단3도 위</td><td>두 옥타브 + 5도 위</td></tr>
+</tbody></table>
+<p>모두 개방현에서 올라간 만큼이에요.</p>
+</div><div>
+<p><b>분수</b>는 너트에서 떨어진 거리예요.</p>
+<p><b>색</b>이 같으면 분모가 같고, <u>살짝 댈 때 같은 음이 나요.</u></p>
+<p><b>숫자</b>는 옥타브 번호예요. <u>피아노 가운데 도가 도4예요.</u> <u>기타도 실제로 나는 음으로 적었어요.</u></p>
+<p><b>주황 눈금</b> 한 칸은 반음이에요. <u>브리지로 갈수록 좁아져요.</u></p>
+<p><b>점선</b>은 같은 음이 나는 다른 자리예요.</p>
+<p>소리가 안 나면 무음 모드를 꺼 보세요.</p>
+</div></div>
 <button id="shut">닫기</button></dialog>
 <script>
 {
@@ -119,9 +132,9 @@ const T={'첼로':{b:1,s:[['C',220*8/27,'도'],['G',220*4/9,'솔'],['D',220*2/3,
  '비올라':{b:1.5,s:[['C',440*8/27,'도'],['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라']]},
  '바이올린':{b:2.1,s:[['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라'],['E',660,'미']]},
  '기타':{g:1,s:[-29,-24,-19,-14,-10,-5].map((k,i)=>[6-i+'번',440*2**(k/12),'미라레솔시미'[i]])}};
-let ins='첼로',S=[],C=4,ticks=true;
+let ins='첼로',S=[],C=4,ticks=true,pick=3;
 const P=[[0,1],[1,6],[1,5],[1,4],[1,3],[2,5],[1,2],[3,5],[2,3],[3,4],[4,5],[5,6]];
-const POP=['3:1/3','3:1/4','2:2/5','2:1/4'],CNT=['','','두','세','네','다섯','여섯'];
+const CNT=['','','두','세','네','다섯','여섯'];
 const semi=r=>Math.round(12*Math.log2(r)),el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;B.append(e);return e};
 const NS='http://www.w3.org/2000/svg';
 let necks,svg,heads,edges,frs,strs,notes;
@@ -135,7 +148,7 @@ function build(){
     strs.push({e:el('div','lab str',q.lab),side,i});
     P.forEach(([n,m],r)=>{
       const ratio=!n?1:side?m:m/(m-n),k=semi(ratio),name=q.n[k%12],oct=Math.floor((Math.round(69+12*Math.log2(q.f/440))+k)/12)-1,key=i+':'+n+'/'+m;
-      const e=el('button','n'+(side?' h':'')+(ins==='첼로'&&side&&POP.includes(key)?' pop':''),name[0]+(name[1]?'<sup>'+name[1]+'</sup>':'')+'<i>'+oct+'</i>');
+      const e=el('button','n'+(side?' h':''),name[0]+(name[1]?'<sup>'+name[1]+'</sup>':'')+'<i>'+oct+'</i>');
       e.style.setProperty('--c',`var(--c${m})`);
       const o={e,side,i,r,n,m,f:q.f*(g&&!side?2**(k/12):ratio),full:name+oct,key};
       e.setAttribute('aria-label',`${q.say} ${n?n+'/'+m+(side?' 살짝 대기':' 꾹 누르기'):'개방현'}, ${o.full}`);
@@ -144,9 +157,9 @@ function build(){
       notes.push(o);
     })});
   for(const b of $('pick').children)b.setAttribute('aria-pressed',b.textContent===ins);
-  $('tune').textContent=label();
+  pick=C-1;
 }
-const label=()=>ins==='첼로'?'포퍼 악보 듣기':'개방현 듣기';
+const label=()=>'배음 차례로 듣기';
 let X=[],Y=[],top0=0,L=0,cur=null;
 function layout(){
   const W=B.clientWidth,H=B.clientHeight;if(!W||!H)return;
@@ -235,7 +248,7 @@ function tick(){
 }
 const MIN=1.5;let seq=[];
 function hush(){seq.forEach(clearTimeout);seq=[];if(voice&&!voice.done)voice.stop(ac.currentTime,.06);voice=null;$('tune').textContent=label()}
-function press(o){audio();hush();voice=start(o.f,o.side&&o.n,!o.side&&o.n);show(o)}
+function press(o){pick=o.i;audio();hush();voice=start(o.f,o.side&&o.n,!o.side&&o.n);show(o)}
 function release(){if(!voice||voice.done)return;voice.done=true;const at=Math.max(ac.currentTime,voice.t+(T[ins].g?2.4:MIN));voice.stop(at);endAt=performance.now()+(at-ac.currentTime)*1000}
 // 아이폰은 손을 뗄 때 소리가 켜지므로 여기서도 한 번 깨움
 for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{if(ac)audio();release()});
@@ -243,8 +256,8 @@ B.addEventListener('contextmenu',e=>e.preventDefault());
 $('tune').onclick=()=>{
   if(seq.length){hush();show(null);return}
   audio();hush();$('tune').textContent='멈추기';
-  const q=.62,N=k=>notes.find(o=>o.side&&o.key===k),[E,A,F,D]=POP.map(N);
-  const list=ins==='첼로'?[[E,.5],[A,.5],[E,.5],[A,.5],[F,1],[E,.5],[A,.5],[E,.5],[A,.5],[D,1],[null,1],[A,.5]]:S.map((_,i)=>[notes.find(o=>!o.side&&!o.n&&o.i===i),1.5]);
+  // 마지막에 누른 줄에서 개방현, 1/2, 1/3 … 1/6 차례로
+  const q=.62,list=[0,6,4,3,2,1].map(r=>[notes.find(o=>o.side&&o.i===pick&&o.r===r),1.6]);
   let t=0;list.forEach(([o,d])=>{
     if(o)seq.push(setTimeout(()=>{const v=start(o.f,o.side&&o.n,false);v.stop(ac.currentTime+d*q*.92,.12);voice=v;v.done=true;show(o);endAt=performance.now()+d*q*900},t*1000+60));t+=d*q});
   seq.push(setTimeout(()=>{seq=[];$('tune').textContent=label()},t*1000+300));
