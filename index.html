@@ -36,7 +36,7 @@
 })();
 </script>
 <title>하모닉스 지도</title>
-<meta name="claude:search" content="첼로, 비올라, 바이올린, 기타의 지판에서 꾹 누를 때와 살짝 대는 하모닉스의 음을 나란히 비교하는 소리 나는 지도. 계이름을 누르면 옥타브까지 맞는 음이 나고 줄이 떨리는 모양이 보인다. 붉은 니스 바탕에 검은 지판 두 개. 악기를 바꾸고 실제 반음 간격도 볼 수 있다. Cello, viola, violin, guitar natural harmonics chart, fingerboard map.">
+<meta name="claude:search" content="첼로, 비올라, 바이올린, 기타의 지판에서 꾹 누를 때와 살짝 대는 하모닉스의 음을 나란히 비교하는 소리 나는 지도. 계이름을 누르면 옥타브까지 맞는 음이 나고 줄이 떨리는 모양이 보인다. 붉은 니스 바탕에 검은 지판 두 개. 악기를 바꾸고 브리지로 갈수록 좁아지는 반음 눈금도 볼 수 있다. Cello, viola, violin, guitar natural harmonics chart, fingerboard map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#74301a;--ebony:#1b1718;--ink:#fff8ef;--soft:#f3d9c6;--c1:#f4ead9;--c2:#ff8f80;--c3:#7cc4ff;--c4:#7fdc9a;--c5:#d5abff;--c6:#ffc06b}
@@ -97,12 +97,12 @@ footer{align-content:end}#say{height:auto;min-height:76px}
 <main id="board"></main>
 <footer>
 <div id="say" aria-live="polite"><strong>계이름을 눌러 보세요</strong><span>길게 누르면 소리도 길게 나요</span></div>
-<div class="row"><button id="tune">포퍼 악보 듣기</button><button id="real" aria-pressed="false">실제 간격</button><button id="how">읽는 법</button></div>
+<div class="row"><button id="tune">포퍼 악보 듣기</button><button id="real" aria-pressed="true">반음 눈금</button><button id="how">읽는 법</button></div>
 </footer>
 <dialog id="help"><h2>읽는 법</h2>
 <p><b>왼쪽</b>은 꾹 누를 때, <b>오른쪽</b>은 살짝 댈 때 나는 음이에요.</p>
 <p><b>분수</b>는 너트에서 얼마나 떨어진 자리인지 나타내요.</p>
-<p><b>실제 간격</b>을 켜면 반음 눈금이 나와요. 브리지에 가까울수록 좁아져요.</p>
+<p><b>주황 눈금</b> 한 칸은 반음이에요. 브리지에 가까울수록 좁아져요.</p>
 <p><b>색</b>이 같으면 분모가 같아요.</p>
 <p><b>점</b> 하나는 개방현보다 한 옥타브 위, 둘은 두 옥타브 위예요.</p>
 <p>첼로의 <b>흰 테두리</b>는 포퍼 가보트 악보에 나온 자리예요.</p>
@@ -119,7 +119,7 @@ const T={'첼로':{b:1,s:[['C',220*8/27,'도'],['G',220*4/9,'솔'],['D',220*2/3,
  '비올라':{b:1.5,s:[['C',440*8/27,'도'],['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라']]},
  '바이올린':{b:2.1,s:[['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라'],['E',660,'미']]},
  '기타':{g:1,s:[-29,-24,-19,-14,-10,-5].map((k,i)=>[6-i+'번',440*2**(k/12),'미라레솔시미'[i]])}};
-let ins='첼로',S=[],C=4,real=false;
+let ins='첼로',S=[],C=4,ticks=true;
 const P=[[0,1],[1,6],[1,5],[1,4],[1,3],[2,5],[1,2],[3,5],[2,3],[3,4],[4,5],[5,6]];
 const POP=['3:1/3','3:1/4','2:2/5','2:1/4'],OCT=['','한 옥타브 위 ','두 옥타브 위 '],CNT=['','','두','세','네','다섯','여섯'];
 const semi=r=>Math.round(12*Math.log2(r)),el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;B.append(e);return e};
@@ -152,12 +152,12 @@ function layout(){
   const W=B.clientWidth,H=B.clientHeight;if(!W||!H)return;
   const mid=Math.max(C>4?32:40,Math.min(110,W*.1)),col=(W-mid)/(2*C),short=H<430;
   const hh=short?20:Math.min(46,Math.max(28,H*.05)),sh=short?17:20;
-  // 보통은 너무 붙는 자리만 누르기 쉽게 조금 벌리고, "실제 간격"에서는 비율 그대로 둠
+  // 자리는 실제 줄 비율. 작은 화면에서 1/6과 1/5만 글자가 겹치지 않게 몇 픽셀 벌림
   const t=hh+sh,bot=short?8:16;let g=(H-t-bot)/14;
-  if(real)g=Math.min(g,16);L=H-t-bot-g;top0=t+g;g=Math.min(Math.max(L/19,34),L/12.6);
+  g=Math.min(g,16);L=H-t-bot-g;top0=t+g;g=Math.max(L/30,L>340?18:14);
   Y=P.map(([n,m])=>top0+L*n/m);
-  if(!real){for(let r=5;r>0;r--)Y[r]=Math.min(Y[r],Y[r+1]-g);for(let r=7;r<12;r++)Y[r]=Math.max(Y[r],Y[r-1]+g)}
-  const w=col>70?Math.max(58,Math.min(col*.68,130)):col-4,h=real?Math.min(L/30-(L/30<17?.4:2),52):Math.min(g-5,52),fs=Math.min(h*(real?.78:.62),w*.38,30);
+  for(let r=5;r>0;r--)Y[r]=Math.min(Y[r],Y[r+1]-g);for(let r=7;r<12;r++)Y[r]=Math.max(Y[r],Y[r-1]+g);
+  const w=col>70?Math.max(58,Math.min(col*.68,130)):col-4,h=Math.min(g-(g<19?1:2),52),fs=Math.min(h*.78,w*.38,30);
   B.style.setProperty('--w',w+'px');B.style.setProperty('--h',h+'px');B.style.setProperty('--fs',Math.max(fs,9.5)+'px');B.classList.toggle('tiny',h<16);
   X=Array.from({length:2*C},(_,i)=>col*(i+.5)+(i>=C?mid:0));
   necks.forEach((e,s)=>{e.style.left=(s?col*C+mid:0)+'px';e.style.width=col*C+'px'});
@@ -170,7 +170,7 @@ function layout(){
     o.e.style.setProperty('--u',Math.min(u,16)+2+'px');o.e.style.setProperty('--d',Math.min(d,16)+2+'px')});
   let s='';
   // 반음 눈금(기타는 프렛): 너트에서 1-2^(-k/12)
-  if(real)for(let k=1;k<=31;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${k%12?.6:1}"/>`}
+  if(ticks)for(let k=1;k<=31;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${k%12?.6:1}"/>`}
   for(let k=0;k<2;k++){const a=k?col*C+mid:0;
     s+=`<rect x="${a+4}" y="${top0+L-3}" width="${col*C-8}" height="7" rx="3" fill="#d9a066"/>`;
     s+=`<rect x="${a+4}" y="${Y[0]-3}" width="${col*C-8}" height="6" rx="3" fill="#f4ead9"/>`;
@@ -253,8 +253,8 @@ $('how').onclick=()=>$('help').showModal();$('shut').onclick=()=>$('help').close
 $('pick').innerHTML=Object.keys(T).map(k=>`<button>${k}</button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b||b.textContent===ins)return;hush();show(null);ins=b.textContent;build();layout();
   $('say').innerHTML='<strong>'+ins+'</strong><span>개방현은 낮은 줄부터 '+T[ins].s.map(x=>x[2]).join(' ')+'</span>'};
-$('real').onclick=()=>{real=!real;$('real').setAttribute('aria-pressed',real);layout();
-  $('say').innerHTML=real?'<strong>실제 간격</strong><span>주황 눈금 한 칸이 반음, <u>브리지로 갈수록 좁아져요</u></span>':'<strong>보기 쉬운 간격</strong><span>붙어 있는 자리를 조금 벌렸어요</span>'};
+$('real').onclick=()=>{ticks=!ticks;$('real').setAttribute('aria-pressed',ticks);layout();
+  if(ticks)$('say').innerHTML='<strong>반음 눈금</strong><span>한 칸이 반음, <u>브리지로 갈수록 좁아져요</u></span>'};
 build();
 const ro=new ResizeObserver(layout);ro.observe(B);layout();
 }
