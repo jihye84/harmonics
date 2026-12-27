@@ -199,35 +199,59 @@ function draw(a){
   w.setAttribute('d',line(1)+(still?line(-1):''));
 }
 /* ---- 소리 ---- */
-let ac,out,voice,noise;
+let ac,out,air,voice,noise;
 function audio(){
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
     const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(c);c.connect(ac.destination);
-    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    // 하모닉스 전용 길: 압축기를 거치지 않아 배음이 덧붙지 않고, 작은 홀 울림이 살짝 섞임
+    air=ac.createGain();air.gain.value=.5;air.connect(ac.destination);
+    const R=ac.sampleRate,len=Math.floor(R*1.8),ir=ac.createBuffer(2,len,R),cv=ac.createConvolver(),wet=ac.createGain();
+    for(let c=0;c<2;c++){const e=ir.getChannelData(c);let y=0;for(let i=0;i<len;i++){const u=i/len;y+=(Math.random()*2-1-y)*(.55-.4*u);e[i]=y*Math.exp(-5.5*u)*Math.min(1,i/(R*.012))}}
+    cv.buffer=ir;wet.gain.value=.32;air.connect(cv);cv.connect(wet);wet.connect(ac.destination)}
   if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+// 높은 음일수록 귀에 크게 들리므로 조금 줄임
+const soft=f=>Math.min(1.15,Math.max(.42,(620/f)**.45));
+// 활로 켜는 하모닉스: 거의 순음에 가까운 휘파람·플루트 음색 + 아주 옅은 숨소리
+function flute(f,t){
+  const g=ac.createGain(),trem=ac.createGain(),src=[],low=Math.max(0,Math.min(1,(420-f)/290)),v=.5*soft(f);
+  // 휴대폰 스피커가 못 내는 낮은 음에만 둘째·셋째 배음을 조금 더함
+  [[1,1,.13],[2,.07+.25*low,.09],[3,.015+.12*low,.07]].forEach(([k,a,at])=>{
+    const o=ac.createOscillator(),p=ac.createGain();o.frequency.value=f*k;
+    p.gain.setValueAtTime(0,t);p.gain.setTargetAtTime(a*(k>1?1.5:1),t,at/3);if(k>1)p.gain.setTargetAtTime(a,t+.14,.12);
+    o.connect(p);p.connect(trem);src.push(o)});
+  const b=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();
+  b.buffer=noise;b.loop=true;bf.type='bandpass';bf.frequency.value=f;bf.Q.value=9;
+  bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.1,t+.04);bg.gain.setTargetAtTime(.03,t+.06,.1);
+  b.connect(bf);bf.connect(bg);bg.connect(trem);src.push(b);
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=4.3;lg.gain.setValueAtTime(0,t);lg.gain.setTargetAtTime(.045,t+.4,.3);l.connect(lg);lg.connect(trem.gain);src.push(l);
+  g.gain.value=v;trem.connect(g);g.connect(air);src.forEach(x=>x.start(t));
+  return{t,stop(at,rel=.45){g.gain.setTargetAtTime(0,at,rel/3);src.forEach(x=>x.stop(at+rel*2.5))}};
 }
 function pluck(f,harm,t){
   const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),N=harm?5:Math.min(32,Math.floor(9000/f)),re=new Float32Array(N+1),im=new Float32Array(N+1);
-  for(let k=1;k<=N;k++)im[k]=harm?[0,1,.22,.08,.03,.01][k]:Math.abs(Math.sin(Math.PI*k*.21))/k**1.1;
+  for(let k=1;k<=N;k++)im[k]=harm?[0,1,.1,.03,0,0][k]:Math.abs(Math.sin(Math.PI*k*.21))/k**1.1;
   o.setPeriodicWave(ac.createPeriodicWave(re,im));o.frequency.value=f;
   lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*14,9000),t);lp.frequency.exponentialRampToValueAtTime(Math.min(f*3+300,6000),t+.7);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(harm?.75:1,t+.004);g.gain.setTargetAtTime(0,t+.01,harm?1.1:.8);
-  o.connect(lp);lp.connect(g);g.connect(out);o.start(t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(harm?.6*soft(f):1,t+(harm?.008:.004));g.gain.setTargetAtTime(0,t+.01,harm?1.3:.8);
+  o.connect(lp);lp.connect(g);g.connect(harm?air:out);o.start(t);
   return{t,stop(at,rel=.3){g.gain.cancelScheduledValues(at);g.gain.setTargetAtTime(0,at,rel/3);o.stop(at+rel*2.5)}};
 }
 function start(f,harm,vib,t=ac.currentTime){
   if(T[ins].g)return pluck(f,harm,t);
+  if(harm)return flute(f,t);
   const q=T[ins].b;
-  const o=ac.createOscillator(),g=ac.createGain(),N=harm?6:Math.min(48,Math.floor(9000/f)),re=new Float32Array(N+1),im=new Float32Array(N+1);
+  const o=ac.createOscillator(),g=ac.createGain(),N=Math.min(48,Math.floor(9000/f)),re=new Float32Array(N+1),im=new Float32Array(N+1);
   const body=x=>.35+Math.exp(-(((x/q-230)/110)**2))+.8*Math.exp(-(((x/q-480)/190)**2))+.5*Math.exp(-(((x/q-1300)/600)**2));
-  for(let k=1;k<=N;k++)im[k]=harm?[0,1,.3,.1,.05,.02,.01][k]:body(f*k)/k**.95;
+  for(let k=1;k<=N;k++)im[k]=body(f*k)/k**.95;
   o.setPeriodicWave(ac.createPeriodicWave(re,im));o.frequency.value=f;
   const b=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();
-  b.buffer=noise;b.loop=true;bf.type='bandpass';bf.frequency.value=harm?Math.min(f*2,5000):1800;bf.Q.value=.8;bg.gain.value=harm?.022:.012;
+  b.buffer=noise;b.loop=true;bf.type='bandpass';bf.frequency.value=1800;bf.Q.value=.8;bg.gain.value=.012;
   b.connect(bf);bf.connect(bg);bg.connect(g);
   const src=[o,b];
   if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.4;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.25);lg.gain.linearRampToValueAtTime(9,t+.7);l.connect(lg);lg.connect(o.detune);src.push(l)}
-  const v=harm?.5:.7,at=harm?.05:.09;
+  const v=.7,at=.09;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.linearRampToValueAtTime(v*.82,t+at+.3);
   o.connect(g);g.connect(out);src.forEach(s=>s.start(t));
   return{t,stop(at,rel=.22){g.gain.setTargetAtTime(0,at,rel/3);src.forEach(s=>s.stop(at+rel*2.5))}};
