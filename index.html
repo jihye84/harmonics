@@ -145,7 +145,7 @@ function build(){
   const g=T[ins].g;
   S=T[ins].s.map(([s,f,n])=>({s,f,say:s+(g?' 줄':'현'),lab:g?s:s+'현',n:Object.fromEntries(NAMES[n].split(' ').map((x,i)=>[[0,3,4,5,7,9][i],x]))}));C=S.length;
   B.textContent='';necks=[el('div','neck'),el('div','neck')];svg=document.createElementNS(NS,'svg');B.append(svg);
-  heads=['꾹 누르기','살짝 대기'].map(t=>el('div','lab',t));edges=['너트','브리지'].map(t=>el('div','lab edge',t));bow=el('div','lab edge','활');
+  heads=['꾹 누르기','살짝 대기'].map(t=>el('div','lab',t));edges=['너트','브리지'].map(t=>el('div','lab edge',t));bow=el('div','lab edge','활 자리');
   frs=P.map(([n,m])=>n?el('div','lab fr',n+'/'+m):null);strs=[];notes=[];
   for(let side=0;side<2;side++)S.forEach((q,i)=>{
     strs.push({e:el('div','lab str',q.lab),side,i});
@@ -187,8 +187,11 @@ function layout(){
     o.e.style.setProperty('--u',Math.min(u,16)+2+'px');o.e.style.setProperty('--d',Math.min(d,16)+2+'px')});
   const yE=yOf(T[ins].g?GEND:END);
   necks.forEach(e=>e.style.background=`linear-gradient(var(--ebony) ${yE}px,#0d0b0b ${yE}px ${yE+3}px,var(--wood) ${yE+3}px)`);
-  bow.hidden=!!T[ins].g;at(bow,W/2,(Y[11]+h/2+top0+L-8)/2);
+  bow.hidden=!!T[ins].g;bow.style.fontSize=mid<50?'12px':'';at(bow,W/2,(Y[11]+h/2+top0+L-8)/2);
   let s='';
+  // 통기타 울림구멍: 지판 바로 아래부터 약 80% 자리까지. 줄 사이를 넓게 그린 만큼 가로로 늘림
+  if(T[ins].g){const a=yE+5,b=yOf(.805),cy=(a+b)/2,ry=(b-a)/2,rx=col*C*.45;
+    for(const x of[col*C/2,col*C*1.5+mid])s+=`<ellipse cx="${x}" cy="${cy}" rx="${rx+3}" ry="${ry+3}" fill="none" stroke="#f2d7a8" stroke-width="1.5"/><ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#24120a"/>`}
   // 반음 눈금(기타는 프렛): 너트에서 1-2^(-k/12)
   if(ticks)for(let k=1;k<=(T[ins].g?19:60);k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="${y>yE?'#4a2210':'#d9a066'}" stroke-width="${k%12?1:2.5}" opacity="${(k%12?.6:1)*(k>31?Math.max(.12,1-(k-31)/26):1)}"/>`}
   for(let k=0;k<2;k++){const a=k?col*C+mid:0;
