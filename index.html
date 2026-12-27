@@ -39,7 +39,7 @@
 <meta name="claude:search" content="첼로, 비올라, 바이올린, 기타의 지판에서 꾹 누를 때와 살짝 대는 하모닉스의 음을 나란히 비교하는 소리 나는 지도. 계이름을 누르면 옥타브까지 맞는 음이 나고 줄이 떨리는 모양이 보인다. 붉은 니스 바탕에 검은 지판 두 개. 악기를 바꾸고 브리지로 갈수록 좁아지는 반음 눈금도 볼 수 있다. Cello, viola, violin, guitar natural harmonics chart, fingerboard map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:dark;--bg:#74301a;--ebony:#1b1718;--ink:#fff8ef;--soft:#f3d9c6;--c1:#f4ead9;--c2:#ff8f80;--c3:#7cc4ff;--c4:#7fdc9a;--c5:#d5abff;--c6:#ffc06b}
+:root{color-scheme:dark;--bg:#74301a;--ebony:#1b1718;--wood:#b26c35;--ink:#fff8ef;--soft:#f3d9c6;--c1:#f4ead9;--c2:#ff8f80;--c3:#7cc4ff;--c4:#7fdc9a;--c5:#d5abff;--c6:#ffc06b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
 body{height:100dvh;color:var(--ink);font:16px/1.4 sans-serif;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;display:grid;grid-template:"head" auto "board" minmax(0,1fr) "foot" auto/minmax(0,1fr);gap:8px;padding:10px 8px;-webkit-user-select:none;user-select:none}
@@ -65,6 +65,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(19px,4vw,34px);line-height:1.15;f
 .n sup{font-size:.72em;letter-spacing:-.12em;line-height:1;margin:-.35em 0 0 .02em}
 .n i{font-style:normal;font-size:.86em;margin-left:.06em;font-variant-numeric:tabular-nums}
 #say small{font-size:.7em;font-weight:600;color:var(--soft);margin-left:4px}
+.n.far{border-style:dashed;color:#d8ccc0;background:#5b3318}
 .n.same{outline:3px dashed #fff;outline-offset:3px}
 .n.on{background:#fff;color:#1b1718;border-color:#fff}
 footer{grid-area:foot;display:grid;gap:8px;padding:0 6px}
@@ -117,7 +118,7 @@ footer{align-content:end}#say{height:auto;min-height:76px}
 <p><b>분수</b>는 너트에서 떨어진 거리예요.</p>
 <p><b>색</b>이 같으면 분모가 같고, <u>살짝 댈 때 같은 음이 나요.</u></p>
 <p><b>숫자</b>는 옥타브 번호예요. <u>피아노 가운데 도가 도4예요.</u> <u>기타도 실제로 나는 음으로 적었어요.</u></p>
-<p><b>주황 눈금</b> 한 칸은 반음이에요. <u>브리지로 갈수록 좁아져요.</u></p>
+<p><b>검은 부분</b>이 지판이고, <b>눈금</b> 한 칸은 반음이에요.</p>
 <p><b>점선</b>은 같은 음이 나는 다른 자리예요.</p>
 <p>소리가 안 나면 무음 모드를 꺼 보세요.</p>
 </div></div>
@@ -128,6 +129,8 @@ const $=i=>document.getElementById(i),B=$('board'),still=matchMedia('(prefers-re
 // 음 이름: 근음, 단3, 장3, 4도, 5도, 6도
 const NAMES={'도':'도 미♭ 미 파 솔 라','솔':'솔 시♭ 시 도 레 미','레':'레 파 파♯ 솔 라 시','라':'라 도 도♯ 레 미 파♯','미':'미 솔 솔♯ 라 시 도♯','시':'시 레 레♯ 미 파♯ 솔♯'};
 // 활로 켜는 악기는 A=440Hz에서 완전5도(3:2)씩, 기타는 평균율
+// 지판이 끝나는 자리(줄 길이 비율): 활 악기는 약 5/6, 통기타는 19프렛 바로 뒤
+const END=.835,GEND=.674;
 const T={'첼로':{b:1,s:[['C',220*8/27,'도'],['G',220*4/9,'솔'],['D',220*2/3,'레'],['A',220,'라']]},
  '비올라':{b:1.5,s:[['C',440*8/27,'도'],['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라']]},
  '바이올린':{b:2.1,s:[['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라'],['E',660,'미']]},
@@ -137,12 +140,12 @@ const P=[[0,1],[1,6],[1,5],[1,4],[1,3],[2,5],[1,2],[3,5],[2,3],[3,4],[4,5],[5,6]
 const CNT=['','','두','세','네','다섯','여섯'];
 const semi=r=>Math.round(12*Math.log2(r)),el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;B.append(e);return e};
 const NS='http://www.w3.org/2000/svg';
-let necks,svg,heads,edges,frs,strs,notes;
+let bow,necks,svg,heads,edges,frs,strs,notes;
 function build(){
   const g=T[ins].g;
   S=T[ins].s.map(([s,f,n])=>({s,f,say:s+(g?' 줄':'현'),lab:g?s:s+'현',n:Object.fromEntries(NAMES[n].split(' ').map((x,i)=>[[0,3,4,5,7,9][i],x]))}));C=S.length;
   B.textContent='';necks=[el('div','neck'),el('div','neck')];svg=document.createElementNS(NS,'svg');B.append(svg);
-  heads=['꾹 누르기','살짝 대기'].map(t=>el('div','lab',t));edges=['너트','브리지'].map(t=>el('div','lab edge',t));
+  heads=['꾹 누르기','살짝 대기'].map(t=>el('div','lab',t));edges=['너트','브리지'].map(t=>el('div','lab edge',t));bow=el('div','lab edge','활');
   frs=P.map(([n,m])=>n?el('div','lab fr',n+'/'+m):null);strs=[];notes=[];
   for(let side=0;side<2;side++)S.forEach((q,i)=>{
     strs.push({e:el('div','lab str',q.lab),side,i});
@@ -150,7 +153,8 @@ function build(){
       const ratio=!n?1:side?m:m/(m-n),k=semi(ratio),name=q.n[k%12],oct=Math.floor((Math.round(69+12*Math.log2(q.f/440))+k)/12)-1,key=i+':'+n+'/'+m;
       const e=el('button','n'+(side?' h':''),name[0]+(name[1]?'<sup>'+name[1]+'</sup>':'')+'<i>'+oct+'</i>');
       e.style.setProperty('--c',`var(--c${m})`);
-      const o={e,side,i,r,n,m,f:q.f*(g&&!side?2**(k/12):ratio),full:name+oct,key};
+      const far=g&&!side&&n/m>GEND;if(far)e.classList.add('far');
+      const o={e,far,side,i,r,n,m,f:q.f*(g&&!side?2**(k/12):ratio),full:name+oct,key};
       e.setAttribute('aria-label',`${q.say} ${n?n+'/'+m+(side?' 살짝 대기':' 꾹 누르기'):'개방현'}, ${o.full}`);
       e.addEventListener('pointerdown',ev=>{if(!ev.button)press(o)});
       e.addEventListener('click',ev=>{if(!ev.detail)press(o);audio();release()});
@@ -181,13 +185,16 @@ function layout(){
   notes.forEach(o=>{at(o.e,X[o.side*C+o.i],Y[o.r]);
     const u=o.r?(Y[o.r]-Y[o.r-1]-h)/2:6,d=o.r<11?(Y[o.r+1]-Y[o.r]-h)/2:16;
     o.e.style.setProperty('--u',Math.min(u,16)+2+'px');o.e.style.setProperty('--d',Math.min(d,16)+2+'px')});
+  const yE=yOf(T[ins].g?GEND:END);
+  necks.forEach(e=>e.style.background=`linear-gradient(var(--ebony) ${yE}px,#0d0b0b ${yE}px ${yE+3}px,var(--wood) ${yE+3}px)`);
+  bow.hidden=!!T[ins].g;at(bow,W/2,(Y[11]+h/2+top0+L-8)/2);
   let s='';
   // 반음 눈금(기타는 프렛): 너트에서 1-2^(-k/12)
-  if(ticks)for(let k=1;k<=60;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${(k%12?.6:1)*(k>31?Math.max(.12,1-(k-31)/26):1)}"/>`}
+  if(ticks)for(let k=1;k<=(T[ins].g?19:60);k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="${y>yE?'#4a2210':'#d9a066'}" stroke-width="${k%12?1:2.5}" opacity="${(k%12?.6:1)*(k>31?Math.max(.12,1-(k-31)/26):1)}"/>`}
   for(let k=0;k<2;k++){const a=k?col*C+mid:0;
-    s+=`<rect x="${a+4}" y="${top0+L-3}" width="${col*C-8}" height="7" rx="3" fill="#d9a066"/>`;
+    s+=`<rect x="${a+4}" y="${top0+L-3}" width="${col*C-8}" height="7" rx="3" fill="#f2d7a8"/>`;
     s+=`<rect x="${a+4}" y="${Y[0]-3}" width="${col*C-8}" height="6" rx="3" fill="#f4ead9"/>`;
-    for(let i=0;i<C;i++)s+=`<line id="s${k*C+i}" x1="${X[k*C+i]}" x2="${X[k*C+i]}" y1="${Y[0]}" y2="${top0+L}" stroke="#b9b0a8" stroke-width="${4.5-3*i/(C-1)}"/>`}
+    for(let i=0;i<C;i++)s+=`<line id="s${k*C+i}" x1="${X[k*C+i]}" x2="${X[k*C+i]}" y1="${Y[0]}" y2="${top0+L}" stroke="#cfc6bc" stroke-width="${4.5-3*i/(C-1)}"/>`}
   svg.innerHTML=s+'<path id="wv" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
   draw(1);
 }
@@ -261,7 +268,7 @@ function show(o){
   notes.forEach(q=>{q.e.classList.toggle('on',q===o);q.e.classList.toggle('same',!!o&&q!==o&&o.side===1&&o.n>0&&q.side===1&&q.i===o.i&&q.m===o.m)});
   cur=o;t0=performance.now();endAt=Infinity;
   if(o){const s=S[o.i].say;
-    $('say').innerHTML=`<strong>${o.full} <small>${Math.round(o.f)}Hz</small></strong><span>${s} ${o.n?o.n+'/'+o.m+(o.side?' 살짝 대기, <u>줄이 '+CNT[o.m]+' 토막으로 떨려요</u>':' 꾹 누르기, <u>줄이 짧아져요</u>'):'개방현, <u>줄 전체가 떨려요</u>'}</span>`}
+    $('say').innerHTML=`<strong>${o.full} <small>${Math.round(o.f)}Hz</small></strong><span>${s} ${o.n?o.n+'/'+o.m+(o.side?' 살짝 대기, <u>줄이 '+CNT[o.m]+' 토막으로 떨려요</u>':(o.far?' 꾹 누르기, <u>통기타는 지판 밖이라 못 눌러요</u>':' 꾹 누르기, <u>줄이 짧아져요</u>')):'개방현, <u>줄 전체가 떨려요</u>'}</span>`}
   cancelAnimationFrame(raf);tick();
 }
 function tick(){
