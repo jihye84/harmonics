@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>
+/* 카카오톡·네이버·페이스북·인스타그램 등 인앱 브라우저에서 열리면 기본 브라우저로 다시 열기 */
+(function () {
+  var ua = navigator.userAgent || '';
+  var url = location.href;
+  var inApp = /KAKAOTALK|NAVER\(inapp|FBAN|FBAV|FB_IAB|Instagram|Line\/|DaumApps|everytimeApp|wv\)/i.test(ua);
+  if (/KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if (/Line\//i.test(ua) && url.indexOf('openExternalBrowser=1') < 0) {
+    location.href = url + (url.indexOf('?') < 0 ? '?' : '&') + 'openExternalBrowser=1'; return;
+  }
+  if (!inApp) return;
+  if (/Android/i.test(ua)) {
+    location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return;
+  }
+  // iOS 인앱 브라우저는 사파리로 강제 이동이 불가 → 안내 화면(Safari로 열기 설명 + 주소 복사 + 그냥 여기서 보기)
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.createElement('div');
+    box.setAttribute('role', 'dialog');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(13,17,32,.94);color:#eef0f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:15px/1.6 system-ui,sans-serif';
+    box.innerHTML = '<strong style="font-size:18px">사파리에서 열어 주세요</strong>' +
+      '<span>이 앱 안의 브라우저에서는 일부 기능이 제대로 작동하지 않을 수 있어요.<br>⋯ 메뉴에서 <b>Safari로 열기</b>를 눌러 주세요.</span>' +
+      '<button id="copyUrl" style="font:inherit;padding:10px 18px;border-radius:999px;border:0;background:#eef0f8;color:#0d1120">주소 복사</button>' +
+      '<button id="stayHere" style="font:inherit;background:none;border:0;color:#9aa3c0;text-decoration:underline">그냥 여기서 보기</button>';
+    document.body.appendChild(box);
+    document.getElementById('copyUrl').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+        function () { b.textContent = '복사했어요'; }, function () { prompt('주소를 복사하세요', url); });
+    };
+    document.getElementById('stayHere').onclick = function () { box.remove(); };
+  });
+})();
+</script>
+<title>하모닉스 지도</title>
+<meta name="claude:search" content="첼로, 비올라, 바이올린, 기타의 지판에서 꾹 누를 때와 살짝 대는 하모닉스의 음을 나란히 비교하는 소리 나는 지도. 계이름을 누르면 옥타브까지 맞는 음이 나고 줄이 떨리는 모양이 보인다. 붉은 니스 바탕에 검은 지판 두 개. 악기를 바꾸고 실제 반음 간격도 볼 수 있다. Cello, viola, violin, guitar natural harmonics chart, fingerboard map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#74301a;--ebony:#1b1718;--ink:#fff8ef;--soft:#f3d9c6;--c1:#f4ead9;--c2:#ff8f80;--c3:#7cc4ff;--c4:#7fdc9a;--c5:#d5abff;--c6:#ffc06b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{height:100dvh;color:var(--ink);font:16px/1.4 sans-serif;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;display:grid;grid-template:"head" auto "board" minmax(0,1fr) "foot" auto/minmax(0,1fr);gap:8px;padding:10px 8px;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{grid-area:head;padding:0 6px;display:flex;align-items:center;gap:10px}
+#pick{flex:1;display:flex;gap:3px;background:#5a2211;border-radius:12px;padding:3px}
+#pick button{flex:1 1 auto;min-height:42px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--soft);font-size:14px;font-weight:700;white-space:nowrap}
+#pick button[aria-pressed=true],.row #real[aria-pressed=true]{background:#ffd9a0;color:#4b1c0d}
+h1{margin:0;white-space:nowrap;font-size:clamp(19px,4vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+#board{grid-area:board;position:relative;width:100%;max-width:1240px;margin:auto;height:100%}
+.neck{position:absolute;top:0;bottom:0;background:var(--ebony);border-radius:14px}
+.lab{position:absolute;text-align:center;font-weight:800;white-space:nowrap;transform:translate(-50%,-50%)}
+.str{font-size:13px;font-weight:600;color:var(--soft)}
+.fr{font-size:var(--fs);font-variant-numeric:tabular-nums}
+.edge{font-size:13px;color:var(--soft)}
+#board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.n{position:absolute;transform:translate(-50%,-50%);width:var(--w);height:var(--h);padding:0;border:2px solid var(--c);border-radius:99px;background:var(--ebony);color:#fff;font-size:var(--fs);font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.n::before{content:"";position:absolute;inset:calc(-1*var(--u,3px)) -3px calc(-1*var(--d,3px))}
+.n.h{background:var(--c);color:#1b1718}
+.n.pop{box-shadow:0 0 0 2px var(--ebony),0 0 0 4.5px #fff}
+.tiny .n{border-width:1px}.tiny .n i{gap:1px;margin-left:2px}.tiny .n i b{width:3px;height:3px}.tiny .n.pop{box-shadow:0 0 0 1.5px #fff}.tiny .n.same{outline-width:2px;outline-offset:1px}
+.n sup{font-size:.72em;line-height:1;margin:-.35em 0 0 .02em}
+.n i{display:flex;flex-direction:column;gap:3px;margin-left:3px}
+.n i b{width:4px;height:4px;border-radius:9px;background:currentColor}
+.n.same{outline:3px dashed #fff;outline-offset:3px}
+.n.on{background:#fff;color:#1b1718;border-color:#fff}
+footer{grid-area:foot;display:grid;gap:8px;padding:0 6px}
+#say{height:50px;overflow:hidden}
+#say strong{display:block;font-size:20px;line-height:1.3;white-space:nowrap}
+#say span{display:block;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#say u{text-decoration:none;display:inline-block}
+.row{display:flex;gap:8px}
+.row button{flex:1;min-height:48px;border:0;border-radius:12px;background:#fff8ef;color:#4b1c0d;font-weight:800;white-space:nowrap}
+.row button+button{flex:0 0 auto;padding:0 13px;background:#5a2211;color:#fff8ef}
+dialog{border:0;border-radius:18px;background:#fff8ef;color:#2a1610;padding:22px;width:min(400px,92vw);max-height:94dvh}
+dialog::backdrop{background:#1b1718b3}
+dialog h2{margin:0 0 10px;font-size:21px}dialog p{margin:0 0 9px;font-size:15px}
+dialog button{width:100%;min-height:48px;border:0;border-radius:12px;background:#74301a;color:#fff;font-weight:800}
+@media (min-aspect-ratio:13/10){
+body{grid-template:"head board" auto "foot board" minmax(0,1fr)/clamp(210px,22vw,360px) minmax(0,1fr);gap:16px;padding:14px}
+header{flex-direction:column;align-items:stretch}h1{font-size:clamp(23px,2.7vw,50px)}#pick{display:grid;grid-template-columns:1fr 1fr;flex:none}#pick button{min-height:clamp(40px,5.6vh,60px);font-size:clamp(15px,1.25vw,22px)}
+footer{align-content:end}#say{height:auto;min-height:76px}
+#say strong{font-size:clamp(20px,1.9vw,34px);white-space:normal}#say span{font-size:clamp(14px,1.15vw,20px);white-space:normal}
+.row{flex-wrap:wrap}.row button,.row button+button{flex:1 1 40%;padding:0 4px;min-height:clamp(46px,6vh,64px);font-size:clamp(15px,1.2vw,21px)}
+.str,.edge{font-size:clamp(13px,1.1vw,18px)}
+}
+@media (min-aspect-ratio:13/10){.row #tune{flex-basis:100%}}
+@media (max-height:430px){dialog{width:min(640px,94vw);padding:14px 18px}dialog p{margin-bottom:5px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>하모닉스 지도</h1><div id="pick" role="group" aria-label="악기 고르기"></div></header>
+<main id="board"></main>
+<footer>
+<div id="say" aria-live="polite"><strong>계이름을 눌러 보세요</strong><span>길게 누르면 소리도 길게 나요</span></div>
+<div class="row"><button id="tune">포퍼 악보 듣기</button><button id="real" aria-pressed="false">실제 간격</button><button id="how">읽는 법</button></div>
+</footer>
+<dialog id="help"><h2>읽는 법</h2>
+<p><b>왼쪽</b>은 꾹 누를 때, <b>오른쪽</b>은 살짝 댈 때 나는 음이에요.</p>
+<p><b>분수</b>는 너트에서 얼마나 떨어진 자리인지 나타내요.</p>
+<p><b>실제 간격</b>을 켜면 반음 눈금이 나와요. 브리지에 가까울수록 좁아져요.</p>
+<p><b>색</b>이 같으면 분모가 같아요.</p>
+<p><b>점</b> 하나는 개방현보다 한 옥타브 위, 둘은 두 옥타브 위예요.</p>
+<p>첼로의 <b>흰 테두리</b>는 포퍼 가보트 악보에 나온 자리예요.</p>
+<p><b>점선 테두리</b>는 방금 누른 하모닉스와 같은 음이 나는 자리예요.</p>
+<p>소리가 안 나면 휴대폰의 무음 모드를 꺼 보세요.</p>
+<button id="shut">닫기</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),B=$('board'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 음 이름: 근음, 단3, 장3, 4도, 5도, 6도
+const NAMES={'도':'도 미♭ 미 파 솔 라','솔':'솔 시♭ 시 도 레 미','레':'레 파 파♯ 솔 라 시','라':'라 도 도♯ 레 미 파♯','미':'미 솔 솔♯ 라 시 도♯','시':'시 레 레♯ 미 파♯ 솔♯'};
+// 활로 켜는 악기는 A=440Hz에서 완전5도(3:2)씩, 기타는 평균율
+const T={'첼로':{b:1,s:[['C',220*8/27,'도'],['G',220*4/9,'솔'],['D',220*2/3,'레'],['A',220,'라']]},
+ '비올라':{b:1.5,s:[['C',440*8/27,'도'],['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라']]},
+ '바이올린':{b:2.1,s:[['G',440*4/9,'솔'],['D',440*2/3,'레'],['A',440,'라'],['E',660,'미']]},
+ '기타':{g:1,s:[-29,-24,-19,-14,-10,-5].map((k,i)=>[6-i+'번',440*2**(k/12),'미라레솔시미'[i]])}};
+let ins='첼로',S=[],C=4,real=false;
+const P=[[0,1],[1,6],[1,5],[1,4],[1,3],[2,5],[1,2],[3,5],[2,3],[3,4],[4,5],[5,6]];
+const POP=['3:1/3','3:1/4','2:2/5','2:1/4'],OCT=['','한 옥타브 위 ','두 옥타브 위 '],CNT=['','','두','세','네','다섯','여섯'];
+const semi=r=>Math.round(12*Math.log2(r)),el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;B.append(e);return e};
+const NS='http://www.w3.org/2000/svg';
+let necks,svg,heads,edges,frs,strs,notes;
+function build(){
+  const g=T[ins].g;
+  S=T[ins].s.map(([s,f,n])=>({s,f,say:s+(g?' 줄':'현'),lab:g?s:s+'현',n:Object.fromEntries(NAMES[n].split(' ').map((x,i)=>[[0,3,4,5,7,9][i],x]))}));C=S.length;
+  B.textContent='';necks=[el('div','neck'),el('div','neck')];svg=document.createElementNS(NS,'svg');B.append(svg);
+  heads=['꾹 누르기','살짝 대기'].map(t=>el('div','lab',t));edges=['너트','브리지'].map(t=>el('div','lab edge',t));
+  frs=P.map(([n,m])=>n?el('div','lab fr',n+'/'+m):null);strs=[];notes=[];
+  for(let side=0;side<2;side++)S.forEach((q,i)=>{
+    strs.push({e:el('div','lab str',q.lab),side,i});
+    P.forEach(([n,m],r)=>{
+      const ratio=!n?1:side?m:m/(m-n),k=semi(ratio),name=q.n[k%12],oct=Math.floor(k/12),key=i+':'+n+'/'+m;
+      const e=el('button','n'+(side?' h':'')+(ins==='첼로'&&side&&POP.includes(key)?' pop':''),name[0]+(name[1]?'<sup>'+name[1]+'</sup>':'')+(oct?'<i>'+'<b></b>'.repeat(oct)+'</i>':''));
+      e.style.setProperty('--c',`var(--c${m})`);
+      const o={e,side,i,r,n,m,f:q.f*(g&&!side?2**(k/12):ratio),full:OCT[oct]+name,key};
+      e.setAttribute('aria-label',`${q.say} ${n?n+'/'+m+(side?' 살짝 대기':' 꾹 누르기'):'개방현'}, ${o.full}`);
+      e.addEventListener('pointerdown',ev=>{if(!ev.button)press(o)});
+      e.addEventListener('click',ev=>{if(!ev.detail)press(o);audio();release()});
+      notes.push(o);
+    })});
+  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.textContent===ins);
+  $('tune').textContent=label();
+}
+const label=()=>ins==='첼로'?'포퍼 악보 듣기':'개방현 듣기';
+let X=[],Y=[],top0=0,L=0,cur=null;
+function layout(){
+  const W=B.clientWidth,H=B.clientHeight;if(!W||!H)return;
+  const mid=Math.max(C>4?32:40,Math.min(110,W*.1)),col=(W-mid)/(2*C),short=H<430;
+  const hh=short?20:Math.min(46,Math.max(28,H*.05)),sh=short?17:20;
+  // 보통은 너무 붙는 자리만 누르기 쉽게 조금 벌리고, "실제 간격"에서는 비율 그대로 둠
+  const t=hh+sh,bot=short?8:16;let g=(H-t-bot)/14;
+  if(real)g=Math.min(g,16);L=H-t-bot-g;top0=t+g;g=Math.min(Math.max(L/19,34),L/12.6);
+  Y=P.map(([n,m])=>top0+L*n/m);
+  if(!real){for(let r=5;r>0;r--)Y[r]=Math.min(Y[r],Y[r+1]-g);for(let r=7;r<12;r++)Y[r]=Math.max(Y[r],Y[r-1]+g)}
+  const w=col>70?Math.max(58,Math.min(col*.68,130)):col-4,h=real?Math.min(L/30-(L/30<17?.4:2),52):Math.min(g-5,52),fs=Math.min(h*(real?.78:.62),w*.38,30);
+  B.style.setProperty('--w',w+'px');B.style.setProperty('--h',h+'px');B.style.setProperty('--fs',Math.max(fs,9.5)+'px');B.classList.toggle('tiny',h<16);
+  X=Array.from({length:2*C},(_,i)=>col*(i+.5)+(i>=C?mid:0));
+  necks.forEach((e,s)=>{e.style.left=(s?col*C+mid:0)+'px';e.style.width=col*C+'px'});
+  const at=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
+  heads.forEach((e,s)=>{at(e,col*C/2+s*(col*C+mid),hh/2+(short?1:3));e.style.fontSize=(short?13:Math.min(26,hh*.6))+'px'});
+  strs.forEach(o=>at(o.e,X[o.side*C+o.i],hh+sh/2));
+  frs.forEach((e,r)=>e&&at(e,W/2,Y[r]));at(edges[0],W/2,Y[0]);at(edges[1],W/2,top0+L);
+  notes.forEach(o=>{at(o.e,X[o.side*C+o.i],Y[o.r]);
+    const u=o.r?(Y[o.r]-Y[o.r-1]-h)/2:6,d=o.r<11?(Y[o.r+1]-Y[o.r]-h)/2:16;
+    o.e.style.setProperty('--u',Math.min(u,16)+2+'px');o.e.style.setProperty('--d',Math.min(d,16)+2+'px')});
+  let s='';
+  // 반음 눈금(기타는 프렛): 너트에서 1-2^(-k/12)
+  if(real)for(let k=1;k<=31;k++)for(let z=0;z<(T[ins].g?2:1);z++){const a=z?col*C+mid:0,y=top0+L*(1-2**(-k/12));s+=`<line x1="${a+4}" x2="${a+col*C-4}" y1="${y}" y2="${y}" stroke="#d9a066" stroke-width="${k%12?1:2.5}" opacity="${k%12?.6:1}"/>`}
+  for(let k=0;k<2;k++){const a=k?col*C+mid:0;
+    s+=`<rect x="${a+4}" y="${top0+L-3}" width="${col*C-8}" height="7" rx="3" fill="#d9a066"/>`;
+    s+=`<rect x="${a+4}" y="${Y[0]-3}" width="${col*C-8}" height="6" rx="3" fill="#f4ead9"/>`;
+    for(let i=0;i<C;i++)s+=`<line id="s${k*C+i}" x1="${X[k*C+i]}" x2="${X[k*C+i]}" y1="${Y[0]}" y2="${top0+L}" stroke="#b9b0a8" stroke-width="${4.5-3*i/(C-1)}"/>`}
+  svg.innerHTML=s+'<path id="wv" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
+  draw(1);
+}
+const yOf=p=>{const ps=[...P.map(([n,m])=>n/m),1],ys=[...Y,top0+L];let r=0;while(r<ps.length-2&&p>ps[r+1])r++;return ys[r]+(ys[r+1]-ys[r])*(p-ps[r])/(ps[r+1]-ps[r])};
+function draw(a){
+  const w=$('wv');if(!w)return;if(!cur){w.setAttribute('d','');return}
+  const {side,i,n,m}=cur,p0=side||!n?0:n/m,lobes=side&&n?m:1,x=X[side*C+i],A=Math.min((X[1]-X[0])*.46,46)*a;
+  const line=k=>{let d='';for(let j=0;j<=120;j++){const u=j/120;d+=(j?'L':'M')+(x+k*A*Math.sin(Math.PI*lobes*u)).toFixed(1)+' '+yOf(p0+(1-p0)*u).toFixed(1)}return d};
+  w.setAttribute('d',line(1)+(still?line(-1):''));
+}
+/* ---- 소리 ---- */
+let ac,out,voice,noise;
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+    const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(c);c.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+function pluck(f,harm,t){
+  const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),N=harm?5:Math.min(32,Math.floor(9000/f)),re=new Float32Array(N+1),im=new Float32Array(N+1);
+  for(let k=1;k<=N;k++)im[k]=harm?[0,1,.22,.08,.03,.01][k]:Math.abs(Math.sin(Math.PI*k*.21))/k**1.1;
+  o.setPeriodicWave(ac.createPeriodicWave(re,im));o.frequency.value=f;
+  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*14,9000),t);lp.frequency.exponentialRampToValueAtTime(Math.min(f*3+300,6000),t+.7);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(harm?.75:1,t+.004);g.gain.setTargetAtTime(0,t+.01,harm?1.1:.8);
+  o.connect(lp);lp.connect(g);g.connect(out);o.start(t);
+  return{t,stop(at,rel=.3){g.gain.cancelScheduledValues(at);g.gain.setTargetAtTime(0,at,rel/3);o.stop(at+rel*2.5)}};
+}
+function start(f,harm,vib,t=ac.currentTime){
+  if(T[ins].g)return pluck(f,harm,t);
+  const q=T[ins].b;
+  const o=ac.createOscillator(),g=ac.createGain(),N=harm?6:Math.min(48,Math.floor(9000/f)),re=new Float32Array(N+1),im=new Float32Array(N+1);
+  const body=x=>.35+Math.exp(-(((x/q-230)/110)**2))+.8*Math.exp(-(((x/q-480)/190)**2))+.5*Math.exp(-(((x/q-1300)/600)**2));
+  for(let k=1;k<=N;k++)im[k]=harm?[0,1,.3,.1,.05,.02,.01][k]:body(f*k)/k**.95;
+  o.setPeriodicWave(ac.createPeriodicWave(re,im));o.frequency.value=f;
+  const b=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();
+  b.buffer=noise;b.loop=true;bf.type='bandpass';bf.frequency.value=harm?Math.min(f*2,5000):1800;bf.Q.value=.8;bg.gain.value=harm?.022:.012;
+  b.connect(bf);bf.connect(bg);bg.connect(g);
+  const src=[o,b];
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.4;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.25);lg.gain.linearRampToValueAtTime(9,t+.7);l.connect(lg);lg.connect(o.detune);src.push(l)}
+  const v=harm?.5:.7,at=harm?.05:.09;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.linearRampToValueAtTime(v*.82,t+at+.3);
+  o.connect(g);g.connect(out);src.forEach(s=>s.start(t));
+  return{t,stop(at,rel=.22){g.gain.setTargetAtTime(0,at,rel/3);src.forEach(s=>s.stop(at+rel*2.5))}};
+}
+let t0=0,endAt=Infinity,raf=0;
+function show(o){
+  notes.forEach(q=>{q.e.classList.toggle('on',q===o);q.e.classList.toggle('same',!!o&&q!==o&&o.side===1&&o.n>0&&q.side===1&&q.i===o.i&&q.m===o.m)});
+  cur=o;t0=performance.now();endAt=Infinity;
+  if(o){const s=S[o.i].say;
+    $('say').innerHTML=`<strong>${o.full}</strong><span>${s} ${o.n?o.n+'/'+o.m+(o.side?' 살짝 대기, <u>줄이 '+CNT[o.m]+' 토막으로 떨려요</u>':' 꾹 누르기, <u>줄이 짧아져요</u>'):'개방현, <u>줄 전체가 떨려요</u>'}</span>`}
+  cancelAnimationFrame(raf);tick();
+}
+function tick(){
+  const now=performance.now(),a=now<endAt?1:Math.max(0,1-(now-endAt)/350);
+  if(!cur)return draw(0);
+  if(!a){cur.e.classList.remove('on');cur=null;return draw(0)}
+  draw(still?a:a*Math.cos((now-t0)/38));raf=requestAnimationFrame(tick);
+}
+const MIN=1.5;let seq=[];
+function hush(){seq.forEach(clearTimeout);seq=[];if(voice&&!voice.done)voice.stop(ac.currentTime,.06);voice=null;$('tune').textContent=label()}
+function press(o){audio();hush();voice=start(o.f,o.side&&o.n,!o.side&&o.n);show(o)}
+function release(){if(!voice||voice.done)return;voice.done=true;const at=Math.max(ac.currentTime,voice.t+(T[ins].g?2.4:MIN));voice.stop(at);endAt=performance.now()+(at-ac.currentTime)*1000}
+// 아이폰은 손을 뗄 때 소리가 켜지므로 여기서도 한 번 깨움
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{if(ac)audio();release()});
+B.addEventListener('contextmenu',e=>e.preventDefault());
+$('tune').onclick=()=>{
+  if(seq.length){hush();show(null);return}
+  audio();hush();$('tune').textContent='멈추기';
+  const q=.62,N=k=>notes.find(o=>o.side&&o.key===k),[E,A,F,D]=POP.map(N);
+  const list=ins==='첼로'?[[E,.5],[A,.5],[E,.5],[A,.5],[F,1],[E,.5],[A,.5],[E,.5],[A,.5],[D,1],[null,1],[A,.5]]:S.map((_,i)=>[notes.find(o=>!o.side&&!o.n&&o.i===i),1.5]);
+  let t=0;list.forEach(([o,d])=>{
+    if(o)seq.push(setTimeout(()=>{const v=start(o.f,o.side&&o.n,false);v.stop(ac.currentTime+d*q*.92,.12);voice=v;v.done=true;show(o);endAt=performance.now()+d*q*900},t*1000+60));t+=d*q});
+  seq.push(setTimeout(()=>{seq=[];$('tune').textContent=label()},t*1000+300));
+};
+$('how').onclick=()=>$('help').showModal();$('shut').onclick=()=>$('help').close();
+$('pick').innerHTML=Object.keys(T).map(k=>`<button>${k}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b||b.textContent===ins)return;hush();show(null);ins=b.textContent;build();layout();
+  $('say').innerHTML='<strong>'+ins+'</strong><span>개방현은 낮은 줄부터 '+T[ins].s.map(x=>x[2]).join(' ')+'</span>'};
+$('real').onclick=()=>{real=!real;$('real').setAttribute('aria-pressed',real);layout();
+  $('say').innerHTML=real?'<strong>실제 간격</strong><span>주황 눈금 한 칸이 반음, <u>브리지로 갈수록 좁아져요</u></span>':'<strong>보기 쉬운 간격</strong><span>붙어 있는 자리를 조금 벌렸어요</span>'};
+build();
+const ro=new ResizeObserver(layout);ro.observe(B);layout();
+}
+</script>
+</body>
+</html>
